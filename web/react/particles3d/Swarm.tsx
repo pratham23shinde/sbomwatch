@@ -28,10 +28,10 @@ export interface SwarmProps {
   textZone?: number;
 }
 
-const SHAPES = 5; // DNA, ring, planet, Mobius band, ripple
+const SHAPES = 6; // DNA, ring, planet, Mobius band, ripple, spine
 /** Share of the flock that builds each shape, and the bead size it uses. Fine shapes use fewer, smaller beads. */
-const SHAPE_SHARE = [0.22, 0.42, 0.4, 0.34, 0.4];
-const SHAPE_BEAD = [0.55, 0.8, 0.75, 0.68, 0.68];
+const SHAPE_SHARE = [0.22, 0.42, 0.4, 0.34, 0.4, 0.42];
+const SHAPE_BEAD = [0.55, 0.8, 0.75, 0.68, 0.68, 0.62];
 
 const VERTEX = `
 precision highp float;
@@ -146,6 +146,32 @@ vec3 shapePoint(float k, vec4 r) {
     float c = cos(u * 0.5);
     return vec3((1.0 + v * c) * cos(u), v * sin(u * 0.5) + lift, (1.0 + v * c) * sin(u));
   }
+  if (k > 4.5) {
+    // Spine, seen from the side: twenty-four vertebrae on the sagittal S-curve. Each vertebra is
+    // a short beaded body with a clear gap above and below, the discs sit in those gaps, and the
+    // spinous processes fin out behind each body.
+    float count = 24.0;
+    float idx = floor(r.x * count);
+    float vv = fract(r.x * count);
+    float ang = r.y * TAU;
+    float yc = ((idx + 0.5) / count - 0.5) * 2.3;
+    float zc = 0.16 * sin(((idx + 0.5) / count) * TAU - 0.6) - 0.05;
+    float xc = 0.03 * sin(((idx + 0.5) / count) * TAU * 2.0);
+    if (r.w < 0.62) {
+      // Vertebral body: a short cylinder of beads.
+      float rad = 0.13 + 0.012 * sin(ang * 3.0);
+      return vec3(xc, yc + (vv - 0.5) * 0.05, zc) + vec3(cos(ang) * rad, 0.0, sin(ang) * rad * 0.82);
+    } else if (r.w < 0.78) {
+      // Intervertebral disc: a thin, fuller ring in the gap just below this body.
+      float yb = (idx / count - 0.5) * 2.3;
+      float zb = 0.16 * sin((idx / count) * TAU - 0.6) - 0.05;
+      float xb = 0.03 * sin((idx / count) * TAU * 2.0);
+      return vec3(xb, yb + (r.z - 0.5) * 0.01, zb) + vec3(cos(ang) * 0.15, 0.0, sin(ang) * 0.13);
+    }
+    // Spinous process: a fin pointing back from each vertebra.
+    float back = -0.17 - r.z * 0.13;
+    return vec3(xc + (r.z - 0.5) * 0.02, yc + (vv - 0.5) * 0.06, zc + back);
+  }
   // Ripple: beads gathered on concentric rings that rise and fall one after another, so a wave
   // travels outward from the centre like a drop landing in water.
   float rings = 8.0;
@@ -206,7 +232,8 @@ void main() {
   else if (uShape < 1.5) local = rotX(rotY(base, uShapeSpin), 0.5);
   else if (uShape < 2.5) local = rotX(rotY(base, uShapeSpin * 0.8), 0.28);
   else if (uShape < 3.5) local = rotX(rotY(base, uShapeSpin), 0.6);
-  else local = rotX(rotY(base, uShapeSpin * 0.4), 0.62);
+  else if (uShape < 4.5) local = rotX(rotY(base, uShapeSpin * 0.4), 0.62);
+  else local = rotX(rotY(base, 0.5 + 0.3 * sin(uShapeSpin * 2.0)), 0.08);
   float localPersp = 3.4 / (3.4 - local.z * 0.6);
   vec2 shapeScreen = uShapeAnchor + vec2(local.x, -local.y) * uScale.y * 0.62 * localPersp;
 
