@@ -1,0 +1,16 @@
+target/
+data/
+.env
+*.log
+node_modules/
+dist/
+.angular/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Local tooling and generated output
+.claude/
+.taste-skill/
+web/public/react/

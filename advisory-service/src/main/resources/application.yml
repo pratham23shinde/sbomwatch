@@ -1,0 +1,34 @@
+server:
+  port: 8182
+  # Behind the gateway, client addresses come from X-Forwarded-For, which only trusted proxies may set.
+  forward-headers-strategy: native
+  shutdown: graceful
+
+spring:
+  application:
+    name: sbomwatch-advisory
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+sbomwatch:
+  security:
+    # Required. The service refuses to start without these keys; there is no default.
+    viewer-key: ${SBOMWATCH_VIEWER_KEY}
+    writer-key: ${SBOMWATCH_WRITER_KEY}
+    internal-key: ${SBOMWATCH_INTERNAL_KEY}
+    rate-limit-per-minute: ${SBOMWATCH_RATE_LIMIT:300}
+  inventory:
+    base-url: ${SBOMWATCH_INVENTORY_URL:http://localhost:8181}
+
+logging:
+  level:
+    root: INFO

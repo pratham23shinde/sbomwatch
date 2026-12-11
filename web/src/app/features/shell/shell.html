@@ -1,0 +1,32 @@
+<div class="frame">
+  <aside class="rail" aria-label="Console">
+    <a class="brand" routerLink="/" aria-label="SBOMwatch home">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <rect x="1" y="1" width="22" height="22" rx="5" fill="currentColor"/>
+        <path d="M6 8h12M6 12h8M6 16h5" stroke="#f5f4ef" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="17.5" cy="16" r="1.8" fill="#7fc4ab"/>
+      </svg>
+      <app-rb name="shiny-text" [props]="wordmark" />
+    </a>
+
+    <nav class="nav">
+      <a routerLink="/overview" routerLinkActive="on">Overview</a>
+      <a routerLink="/services" routerLinkActive="on">Services</a>
+      <a routerLink="/advisories" routerLinkActive="on">Advisories</a>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="status" [class.off]="!live.connected()" role="status">
+        <span class="dot" aria-hidden="true"></span>
+        {{ live.connected() ? 'Live updates on' : 'Reconnecting' }}
+      </div>
+    </div>
+  </aside>
+
+  <main class="stage" id="main">
+    <router-outlet />
+  </main>
+
+  <app-toast-stack />
+
+</div>

@@ -1,0 +1,118 @@
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Overview</p>
+    <app-rb name="split-text" [props]="title" />
+  </div>
+  <p class="muted">Last upload {{ relative(overview()?.lastIngestAt) }}</p>
+</header>
+
+@if (error(); as message) {
+  <p class="notice" role="alert">{{ message }}</p>
+}
+
+<section class="kpis" aria-label="Totals">
+  <app-rb name="spotlight-card" [props]="card">
+    <div class="kpi">
+      <span class="kpi-label">Services</span>
+      <span class="kpi-value num"><app-rb name="count-up" [props]="{ to: overview()?.services ?? 0, separator: ',', duration: 1.2, trigger: 'view' }" /></span>
+      <span class="kpi-sub">{{ overview()?.components ?? 0 | number }} packages in active snapshots</span>
+    </div>
+  </app-rb>
+  <app-rb name="spotlight-card" [props]="card">
+    <div class="kpi">
+      <span class="kpi-label">Open critical</span>
+      <span class="kpi-value num critical"><app-rb name="count-up" [props]="{ to: severityCount('CRITICAL'), separator: ',', duration: 1.2, trigger: 'view' }" /></span>
+      <span class="kpi-sub">{{ overview()?.servicesAffected ?? 0 }} services affected</span>
+    </div>
+  </app-rb>
+  <app-rb name="spotlight-card" [props]="card">
+    <div class="kpi">
+      <span class="kpi-label">Open high</span>
+      <span class="kpi-value num high"><app-rb name="count-up" [props]="{ to: severityCount('HIGH'), separator: ',', duration: 1.2, trigger: 'view' }" /></span>
+      <span class="kpi-sub">Medium {{ severityCount('MEDIUM') }}, low {{ severityCount('LOW') }}</span>
+    </div>
+  </app-rb>
+  <app-rb name="spotlight-card" [props]="card">
+    <div class="kpi">
+      <span class="kpi-label">Acknowledged</span>
+      <span class="kpi-value num"><app-rb name="count-up" [props]="{ to: overview()?.acknowledged ?? 0, separator: ',', duration: 1.2, trigger: 'view' }" /></span>
+      <span class="kpi-sub">Risks accepted with a reason on record</span>
+    </div>
+  </app-rb>
+</section>
+
+<div class="grid">
+  <section class="panel" aria-labelledby="by-service">
+    <div class="panel-head">
+      <h2 id="by-service">Open exposure by service</h2>
+      <a routerLink="/services" class="muted">All services</a>
+    </div>
+    @if (loading()) {
+      <p class="muted">Loading</p>
+    } @else if (bars().length === 0) {
+      <div class="empty">
+        <strong>No services yet</strong>
+        Add a service, then upload its lockfile or SBOM.
+      </div>
+    } @else {
+      <ul class="bars">
+        @for (bar of bars(); track bar.id) {
+          <li>
+            <a class="bar-name mono" [routerLink]="['/services', bar.id]">{{ bar.name }}</a>
+            <div class="bar" [style.width.%]="bar.width" role="img"
+                 [attr.aria-label]="bar.name + ': ' + bar.total + ' open'">
+              @for (segment of bar.segments; track segment.severity) {
+                @if (segment.count > 0) {
+                  <span class="seg {{ segment.severity }}" [style.width.%]="segment.share"></span>
+                }
+              }
+            </div>
+            <span class="bar-total num">{{ bar.total }}</span>
+          </li>
+        }
+      </ul>
+      <ul class="legend" aria-hidden="true">
+        @for (sev of severities; track sev) {
+          <li><span class="swatch {{ sev }}"></span>{{ labels[sev] }}</li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="panel" aria-labelledby="activity">
+    <div class="panel-head">
+      <h2 id="activity">Activity</h2>
+      <span class="muted">{{ live.connected() ? 'Live' : 'Reconnecting' }}</span>
+    </div>
+    @if (live.events().length === 0) {
+      <p class="muted">Changes appear here as uploads and decisions happen.</p>
+    } @else {
+      <app-rb name="animated-list" [props]="feed()" />
+    }
+  </section>
+</div>
+
+<section class="panel" aria-labelledby="top">
+  <div class="panel-head">
+    <h2 id="top">Packages with the most open exposure</h2>
+  </div>
+  @if (overview()?.topPackages?.length) {
+    <table class="data">
+      <thead>
+        <tr><th>Package</th><th>Ecosystem</th><th class="right">Services</th><th class="right">Open exposures</th></tr>
+      </thead>
+      <tbody>
+        @for (pkg of overview()?.topPackages; track pkg.ecosystem + pkg.packageName) {
+          <tr>
+            <td class="mono">{{ pkg.packageName }}</td>
+            <td><span class="pill neutral">{{ pkg.ecosystem }}</span></td>
+            <td class="right num">{{ pkg.services }}</td>
+            <td class="right num">{{ pkg.exposures }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p class="muted">Nothing is open right now.</p>
+  }
+</section>

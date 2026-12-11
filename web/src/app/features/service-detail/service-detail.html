@@ -1,0 +1,252 @@
+@if (notFound()) {
+  <div class="empty">
+    <strong>This service does not exist</strong>
+    It may have been removed, or the link is wrong.
+    <p><a routerLink="/services">Back to services</a></p>
+  </div>
+} @else if (service(); as s) {
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a routerLink="/services">Services</a>
+    <span aria-hidden="true">/</span>
+    <span class="mono">{{ s.name }}</span>
+  </nav>
+
+  <header class="head">
+    <div class="head-main">
+      <app-rb name="split-text" [props]="{ text: s.name, tag: 'h1', splitType: 'words', effect: 'rise', trigger: 'load', delay: 60, mask: false, className: 'rb-title mono' }" />
+      <p class="meta">
+        <span>{{ s.owner }}</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>{{ s.tier === 'CRITICAL' ? 'Critical tier' : 'Standard tier' }}</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>Last upload {{ relative(s.lastIngestAt) }}</span>
+      </p>
+    </div>
+    @if (canWrite) {
+      <div class="head-actions">
+        @if (!confirmingDelete()) {
+          <button type="button" class="btn danger small" (click)="confirmingDelete.set(true)">Remove service</button>
+        } @else {
+          <label class="confirm">
+            <span>Type <code>{{ s.name }}</code> to remove it and its history</span>
+            <input type="text" [value]="confirmName()" (input)="confirmName.set($any($event.target).value)" autocomplete="off" />
+          </label>
+          <button type="button" class="btn danger small" [disabled]="!canConfirmDelete()" (click)="removeService()">
+            {{ deleting() ? 'Removing' : 'Remove' }}
+          </button>
+          <button type="button" class="btn ghost small" (click)="confirmingDelete.set(false); confirmName.set('')">Keep it</button>
+        }
+      </div>
+    }
+  </header>
+
+  <dl class="facts">
+    <div><dt>Packages</dt><dd class="num">{{ s.componentCount | number }}</dd></div>
+    <div><dt>Open</dt><dd class="num">{{ openTotal() }}</dd></div>
+    <div><dt>Critical open</dt><dd class="num critical">{{ s.openBySeverity.CRITICAL }}</dd></div>
+    <div><dt>High open</dt><dd class="num high">{{ s.openBySeverity.HIGH }}</dd></div>
+    <div><dt>Acknowledged</dt><dd class="num">{{ s.acknowledged }}</dd></div>
+  </dl>
+
+  @if (error(); as message) {
+    <p class="notice" role="alert">{{ message }}</p>
+  }
+
+  <section class="panel" aria-labelledby="exp-h">
+    <div class="panel-head">
+      <h2 id="exp-h">Exposures</h2>
+      <div class="filters" role="group" aria-label="Filter exposures">
+        <label>
+          <span class="sr-only">Status</span>
+          <select [value]="status() ?? 'ALL'" (change)="setStatus($any($event.target).value)">
+            <option value="OPEN">Open</option>
+            <option value="ACKNOWLEDGED">Acknowledged</option>
+            <option value="RESOLVED">Resolved</option>
+            <option value="ALL">All statuses</option>
+          </select>
+        </label>
+        <label>
+          <span class="sr-only">Severity</span>
+          <select [value]="severity() ?? 'ALL'" (change)="setSeverity($any($event.target).value)">
+            <option value="ALL">Any severity</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    @if (exposures(); as page) {
+      @if (page.items.length === 0) {
+        <div class="empty">
+          <strong>Nothing matches these filters</strong>
+          @if (status() === 'OPEN') { This service has no open exposures. }
+        </div>
+      } @else {
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Severity</th>
+              <th>Package</th>
+              <th>Advisory</th>
+              <th>Status</th>
+              <th>Decision</th>
+              <th class="right"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (e of page.items; track e.id) {
+              <tr>
+                <td><app-severity [severity]="e.severity" /></td>
+                <td>
+                  <span class="mono">{{ e.packageName }}</span>
+                  <span class="mono muted block">{{ e.version }}@if (e.fixedVersion) { <span> → {{ e.fixedVersion }}</span> }</span>
+                </td>
+                <td>
+                  <a class="mono" [routerLink]="['/advisories']" [queryParams]="{ id: e.advisoryId }">{{ e.advisoryId }}</a>
+                  <span class="muted block small">{{ e.summary }}</span>
+                </td>
+                <td><span class="pill {{ e.status }}">{{ e.status === 'OPEN' ? 'Open' : e.status === 'ACKNOWLEDGED' ? 'Acknowledged' : 'Resolved' }}</span></td>
+                <td class="decision">
+                  @if (exposureDecision(e); as text) {
+                    <span>{{ text }}</span>
+                  }
+                  @if (e.decisionNote) {
+                    <span class="muted block small">“{{ e.decisionNote }}”</span>
+                  }
+                </td>
+                <td class="right actions">
+                  @if (canWrite) {
+                    @if (e.status === 'OPEN') {
+                      <button type="button" class="btn ghost small" [attr.aria-expanded]="decidingId() === e.id"
+                              (click)="decidingId() === e.id ? stopDeciding() : startDeciding(e)">
+                        Acknowledge
+                      </button>
+                    } @else if (e.status === 'ACKNOWLEDGED') {
+                      <button type="button" class="btn quiet small" (click)="reopen(e)">Reopen</button>
+                    }
+                  }
+                </td>
+              </tr>
+              @if (decidingId() === e.id) {
+                <tr class="deciding">
+                  <td colspan="6">
+                    <form class="decide" (submit)="$event.preventDefault(); acknowledge(e)" novalidate>
+                      <label class="field">
+                        <span>Your name</span>
+                        <input type="text" maxlength="60" autocomplete="name" [value]="decidingBy()" (input)="decidingBy.set($any($event.target).value)" />
+                      </label>
+                      <label class="field grow">
+                        <span>Why is this acceptable for now?</span>
+                        <input type="text" maxlength="280" [value]="decidingReason()" (input)="decidingReason.set($any($event.target).value)"
+                               placeholder="For example: internal network only, patch scheduled for next sprint" />
+                      </label>
+                      <div class="decide-actions">
+                        <button type="submit" class="btn small" [disabled]="deciding()">{{ deciding() ? 'Saving' : 'Save decision' }}</button>
+                        <button type="button" class="btn ghost small" (click)="stopDeciding()">Cancel</button>
+                      </div>
+                      @if (decidingError(); as message) {
+                        <p class="hint error" role="alert">{{ message }}</p>
+                      }
+                    </form>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+        @if (page.total > pageSize) {
+          <nav class="pager" aria-label="Exposure pages">
+            <button type="button" class="btn ghost small" [disabled]="exposurePage() === 0" (click)="pageExposures(-1)">Previous</button>
+            <span class="muted num">{{ exposurePage() * pageSize + 1 }}–{{ exposurePage() * pageSize + page.items.length }} of {{ page.total }}</span>
+            <button type="button" class="btn ghost small" [disabled]="(exposurePage() + 1) * pageSize >= page.total" (click)="pageExposures(1)">Next</button>
+          </nav>
+        }
+      }
+    } @else {
+      <p class="muted">Loading</p>
+    }
+  </section>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="snap-h">
+      <div class="panel-head">
+        <h2 id="snap-h">Snapshots</h2>
+        @if (activeSnapshot(); as active) {
+          <span class="muted">Active: {{ active.source }}</span>
+        }
+      </div>
+
+      @if (canWrite) {
+        <label class="drop" (dragover)="$event.preventDefault()" (drop)="dropFile($event)" [class.busy]="uploading()">
+          <input type="file" class="visually-hidden" accept=".json,.xml,.txt,application/json,text/xml,text/plain" (change)="chooseFile($event)" [disabled]="uploading()" />
+          <strong>{{ uploading() ? 'Reading the file' : 'Upload a lockfile or SBOM' }}</strong>
+          <span class="muted small">package-lock.json, pom.xml, requirements.txt or CycloneDX JSON. Up to 2 MB. Drop it here or choose a file.</span>
+        </label>
+        @if (uploadNote(); as note) {
+          <p class="notice calm" role="status">{{ note }}</p>
+        }
+        @if (uploadError(); as message) {
+          <p class="notice" role="alert">{{ message }}</p>
+        }
+      }
+
+      @if (snapshots().length === 0) {
+        <p class="muted">No snapshot yet. The service's packages appear after its first upload.</p>
+      } @else {
+        <ul class="snapshots">
+          @for (snap of snapshots(); track snap.id) {
+            <li [class.active]="snap.active">
+              <div>
+                <span class="mono">{{ snap.source }}</span>
+                @if (snap.active) { <span class="pill neutral">Active</span> }
+              </div>
+              <span class="muted small">{{ snap.format }} · {{ snap.componentCount | number }} packages{{ snap.skipped ? ', ' + snap.skipped + ' skipped' : '' }} · {{ relative(snap.ingestedAt) }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="pkg-h">
+      <div class="panel-head">
+        <h2 id="pkg-h">Packages</h2>
+      </div>
+      <label class="search">
+        <span class="sr-only">Search packages</span>
+        <input type="search" placeholder="Search by name" [value]="componentQuery()" (input)="searchComponents($any($event.target).value)" />
+      </label>
+      @if (components(); as page) {
+        @if (page.items.length === 0) {
+          <p class="muted">No packages match.</p>
+        } @else {
+          <table class="data compact">
+            <thead><tr><th>Ecosystem</th><th>Name</th><th>Version</th></tr></thead>
+            <tbody>
+              @for (c of page.items; track c.purl) {
+                <tr>
+                  <td><span class="pill neutral">{{ c.ecosystem }}</span></td>
+                  <td class="mono">{{ c.name }}</td>
+                  <td class="mono">{{ c.version }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          @if (page.total > pageSize) {
+            <nav class="pager" aria-label="Package pages">
+              <button type="button" class="btn ghost small" [disabled]="componentPage() === 0" (click)="pageComponents(-1)">Previous</button>
+              <span class="muted num">{{ componentPage() * pageSize + 1 }}–{{ componentPage() * pageSize + page.items.length }} of {{ page.total }}</span>
+              <button type="button" class="btn ghost small" [disabled]="(componentPage() + 1) * pageSize >= page.total" (click)="pageComponents(1)">Next</button>
+            </nav>
+          }
+        }
+      } @else {
+        <p class="muted">Loading</p>
+      }
+    </section>
+  </div>
+} @else {
+  <p class="muted">Loading</p>
+}

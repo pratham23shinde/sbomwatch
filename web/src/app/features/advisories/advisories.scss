@@ -1,0 +1,39 @@
+:host { display: block; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 20px; flex-wrap: wrap; }
+.page-head h1 { font-size: 26px; letter-spacing: -0.02em; margin-top: 4px; }
+.eyebrow { font: 600 11px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0; }
+.note { max-width: 520px; font-size: 13px; }
+
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.toolbar .search { flex: 1 1 280px; }
+.toolbar input[type='search'], select {
+  width: 100%; padding: 9px 12px; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); font: 14px var(--sans);
+}
+select { width: auto; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.panel { min-width: 0; }
+.list { padding: 8px 22px 14px; }
+.count { margin-top: 12px; font-size: 12.5px; }
+.block { display: block; margin-top: 3px; }
+.small { font-size: 12.5px; }
+tr.on td { background: #f4f6f2; }
+tr.on td { background: var(--accent-soft); }
+
+.detail { position: sticky; top: 16px; display: grid; gap: 14px; align-content: start; }
+.detail-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.title { font-size: 15px; font-weight: 600; }
+.summary { color: var(--ink-2); line-height: 1.6; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border: 1px solid var(--rule); border-radius: 6px; }
+.facts div { padding: 10px 12px; }
+.facts div + div { border-left: 1px solid var(--rule-2); }
+.facts dt { font: 600 10.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.facts dd { margin: 4px 0 0; font-weight: 500; }
+.package { margin: 0; color: var(--ink-2); word-break: break-all; }
+.section-title { font-size: 13px; margin-top: 4px; }
+table.compact td, table.compact th { padding-top: 9px; padding-bottom: 9px; }
+
+@media (max-width: 1100px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .detail { position: static; }
+}

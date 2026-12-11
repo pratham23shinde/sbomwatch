@@ -1,0 +1,21 @@
+:host { display: block; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 22px; }
+.page-head h1 { font-size: 26px; letter-spacing: -0.02em; margin-top: 4px; }
+.eyebrow { font: 600 11px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin: 0; }
+
+.create { margin-bottom: 18px; display: grid; gap: 16px; }
+.create h2 { font-size: 15px; }
+.create-grid { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr; gap: 14px; }
+.create-actions { display: flex; justify-content: flex-end; }
+
+.toolbar { margin-bottom: 12px; }
+.search input {
+  width: min(360px, 100%); padding: 9px 12px; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); font: 14px var(--sans);
+}
+.search input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.table-wrap { padding: 8px 22px 14px; overflow-x: auto; }
+.name { color: var(--ink); text-decoration: none; font-weight: 500; }
+.name:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.critical { color: var(--critical); }
+.high { color: var(--high); }

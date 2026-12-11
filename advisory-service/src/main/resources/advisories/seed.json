@@ -1,0 +1,107 @@
+[
+  {
+    "id": "CVE-2021-44228",
+    "ecosystem": "MAVEN",
+    "packageName": "org.apache.logging.log4j:log4j-core",
+    "affected": [
+      {"introduced": "2.0-beta9", "fixed": "2.3.1"},
+      {"introduced": "2.4", "fixed": "2.12.2"},
+      {"introduced": "2.13.0", "fixed": "2.15.0"}
+    ],
+    "severity": "CRITICAL",
+    "summary": "Log4j2 evaluates lookups inside logged messages, so a crafted message can make the process load and run code from a remote server.",
+    "referenceUrl": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228",
+    "publishedOn": "2021-12-10"
+  },
+  {
+    "id": "CVE-2022-22965",
+    "ecosystem": "MAVEN",
+    "packageName": "org.springframework:spring-beans",
+    "affected": [
+      {"introduced": "5.3.0", "fixed": "5.3.18"},
+      {"introduced": "5.2.0", "fixed": "5.2.20"}
+    ],
+    "severity": "CRITICAL",
+    "summary": "Data binding on JDK 9 and later can write to unintended fields, which can lead to remote code execution in some deployments.",
+    "referenceUrl": "https://nvd.nist.gov/vuln/detail/CVE-2022-22965",
+    "publishedOn": "2022-03-31"
+  },
+  {
+    "id": "CVE-2022-42889",
+    "ecosystem": "MAVEN",
+    "packageName": "org.apache.commons:commons-text",
+    "affected": [
+      {"introduced": "1.5", "fixed": "1.10.0"}
+    ],
+    "severity": "CRITICAL",
+    "summary": "String interpolation can run script and lookup expressions taken from untrusted input, which can lead to remote code execution.",
+    "referenceUrl": "https://nvd.nist.gov/vuln/detail/CVE-2022-42889"
+  },
+  {
+    "id": "CVE-2020-36518",
+    "ecosystem": "MAVEN",
+    "packageName": "com.fasterxml.jackson.core:jackson-databind",
+    "affected": [
+      {"introduced": "0", "fixed": "2.12.6.1"}
+    ],
+    "severity": "HIGH",
+    "summary": "Deeply nested JSON input can exhaust the stack and crash the process.",
+    "referenceUrl": "https://nvd.nist.gov/vuln/detail/CVE-2020-36518"
+  },
+  {
+    "id": "CVE-2021-23337",
+    "ecosystem": "NPM",
+    "packageName": "lodash",
+    "affected": [
+      {"introduced": "0", "fixed": "4.17.21"}
+    ],
+    "severity": "HIGH",
+    "summary": "The template function can run arbitrary commands when untrusted input reaches its variable option.",
+    "referenceUrl": "https://nvd.nist.gov/vuln/detail/CVE-2021-23337"
+  },
+  {
+    "id": "CVE-2021-44906",
+    "ecosystem": "NPM",
+    "packageName": "minimist",
+    "affected": [
+      {"introduced": "0", "fixed": "1.2.6"}
+    ],
+    "severity": "CRITICAL",
+    "summary": "Crafted option names can change properties on Object.prototype, which affects every object in the process.",
+    "referenceUrl": "https://nvd.nist.gov/vuln/detail/CVE-2021-44906"
+  },
+  {
+    "id": "CVE-2023-45857",
+    "ecosystem": "NPM",
+    "packageName": "axios",
+    "affected": [
+      {"introduced": "0", "fixed": "1.6.0"}
+    ],
+    "severity": "MEDIUM",
+    "summary": "Cookies are sent with cross-origin requests, so an XSRF token can reach a third-party origin.",
+    "referenceUrl": "https://nvd.nist.gov/vuln/detail/CVE-2023-45857"
+  },
+  {
+    "id": "CVE-2023-32681",
+    "ecosystem": "PYPI",
+    "packageName": "requests",
+    "affected": [
+      {"introduced": "2.3.0", "fixed": "2.31.0"}
+    ],
+    "severity": "MEDIUM",
+    "summary": "The Proxy-Authorization header can be sent to the destination server after a redirect.",
+    "referenceUrl": "https://nvd.nist.gov/vuln/detail/CVE-2023-32681"
+  },
+  {
+    "id": "CVE-2023-45803",
+    "ecosystem": "PYPI",
+    "packageName": "urllib3",
+    "affected": [
+      {"introduced": "1.9", "fixed": "1.26.18"},
+      {"introduced": "2.0.0a1", "fixed": "2.0.7"}
+    ],
+    "severity": "MEDIUM",
+    "summary": "The request body is not removed when a redirect changes the method, so it can be sent to the redirect target.",
+    "referenceUrl": "https://nvd.nist.gov/vuln/detail/CVE-2023-45803"
+  }
+]

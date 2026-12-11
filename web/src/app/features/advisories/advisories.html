@@ -1,0 +1,127 @@
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Advisories</p>
+    <app-rb name="split-text" [props]="title" />
+  </div>
+  <p class="muted note">
+    Bundled sample of well-known advisories. Ranges and severities come from the sample, so check them against NVD or the GitHub Advisory Database before acting.
+  </p>
+</header>
+
+@if (error(); as message) {
+  <p class="notice" role="alert">{{ message }}</p>
+}
+
+<div class="toolbar">
+  <label class="search">
+    <span class="sr-only">Search advisories</span>
+    <input type="search" placeholder="Search by id, package or summary" [value]="query()" (input)="onSearch($any($event.target).value)" />
+  </label>
+  <label>
+    <span class="sr-only">Ecosystem</span>
+    <select [value]="ecosystem() ?? 'ALL'" (change)="setEcosystem($any($event.target).value)">
+      <option value="ALL">All ecosystems</option>
+      <option value="NPM">npm</option>
+      <option value="MAVEN">Maven</option>
+      <option value="PYPI">PyPI</option>
+    </select>
+  </label>
+  <label>
+    <span class="sr-only">Severity</span>
+    <select [value]="severity() ?? 'ALL'" (change)="setSeverity($any($event.target).value)">
+      <option value="ALL">Any severity</option>
+      <option value="CRITICAL">Critical</option>
+      <option value="HIGH">High</option>
+      <option value="MEDIUM">Medium</option>
+      <option value="LOW">Low</option>
+    </select>
+  </label>
+</div>
+
+<div class="split">
+  <section class="panel list" aria-label="Advisories">
+    @if (list(); as page) {
+      @if (page.items.length === 0) {
+        <div class="empty"><strong>No advisory matches</strong>Try another search or filter.</div>
+      } @else {
+        <table class="data">
+          <thead>
+            <tr><th>Advisory</th><th>Package</th><th>Severity</th></tr>
+          </thead>
+          <tbody>
+            @for (a of page.items; track a.id) {
+              <tr [class.on]="selected()?.id === a.id">
+                <td>
+                  <a class="mono" [routerLink]="[]" [queryParams]="{ id: a.id }" [attr.aria-current]="selected()?.id === a.id ? 'true' : null">{{ a.id }}</a>
+                  <span class="muted block small">{{ truncate(a.summary, 110) }}</span>
+                </td>
+                <td class="mono small">{{ a.packageName }}</td>
+                <td><app-severity [severity]="a.severity" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="muted count">{{ page.items.length }} of {{ page.total }} shown</p>
+      }
+    } @else {
+      <p class="muted">Loading</p>
+    }
+  </section>
+
+  <aside class="panel detail" aria-live="polite">
+    @if (detailError(); as message) {
+      <p class="notice" role="alert">{{ message }}</p>
+    }
+    @if (selected(); as a) {
+      <div class="detail-head">
+        <span class="mono title">{{ a.id }}</span>
+        <app-severity [severity]="a.severity" />
+      </div>
+      <p class="summary">{{ a.summary }}</p>
+
+      <dl class="facts">
+        <div><dt>Ecosystem</dt><dd>{{ a.ecosystem }}</dd></div>
+        <div><dt>Published</dt><dd>{{ a.publishedOn ?? 'Not recorded' }}</dd></div>
+      </dl>
+
+      <p class="package mono">{{ a.packageName }}</p>
+      <table class="data compact">
+        <thead><tr><th>Affected from</th><th>Fixed in</th></tr></thead>
+        <tbody>
+          @for (r of a.affected; track $index) {
+            <tr>
+              <td class="mono">{{ r.introduced }}</td>
+              <td class="mono">{{ r.fixed ?? 'No fix yet' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <p><a [href]="a.referenceUrl" target="_blank" rel="noopener noreferrer">Read the record</a></p>
+
+      <h3 class="section-title">Shipped by</h3>
+      @if (radius(); as rows) {
+        @if (rows.length === 0) {
+          <p class="muted">No service in this workspace ships an affected version.</p>
+        } @else {
+          <table class="data compact">
+            <thead><tr><th>Service</th><th>Version</th><th>Status</th></tr></thead>
+            <tbody>
+              @for (row of rows; track row.id) {
+                <tr>
+                  <td><a class="mono" [routerLink]="['/services', row.serviceId]">{{ row.serviceName }}</a></td>
+                  <td class="mono">{{ row.version }}</td>
+                  <td><span class="pill {{ row.status }}">{{ row.status === 'OPEN' ? 'Open' : row.status === 'ACKNOWLEDGED' ? 'Acknowledged' : 'Resolved' }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      } @else {
+        <p class="muted">Loading</p>
+      }
+    } @else {
+      <div class="empty"><strong>Select an advisory</strong>Its affected ranges and the services that ship it appear here.</div>
+    }
+  </aside>
+</div>

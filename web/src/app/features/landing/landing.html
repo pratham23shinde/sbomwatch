@@ -1,0 +1,205 @@
+<div class="stage-hero" (pointerenter)="inHero.set(true)" (pointerleave)="inHero.set(false)">
+<app-rb name="swarm" class="silk" [props]="cloud" />
+@if (heroCursor()) {
+  <app-rb name="target-cursor" [props]="cursor" />
+}
+<header class="top">
+  <a class="brand" routerLink="/" aria-label="SBOMwatch home">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <rect x="1" y="1" width="22" height="22" rx="5" fill="currentColor"/>
+      <path d="M6 8h12M6 12h8M6 16h5" stroke="#f5f4ef" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="17.5" cy="16" r="1.8" fill="#7fc4ab"/>
+    </svg>
+    <span>SBOMwatch</span>
+  </a>
+  <nav class="top-nav" aria-label="Page">
+    <a href="#how">How it works</a>
+    <a href="#formats">Formats</a>
+    <a href="#limits">Limits</a>
+    <a routerLink="/overview" class="btn small">Open console</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Dependency exposure tracker</p>
+    <div class="hero-title" role="heading" aria-level="1">
+      <app-rb name="blur-text" [props]="heroTitle" />
+    </div>
+    <app-rb name="fade-content" [props]="reveal">
+      <p class="lede">
+        Upload the lockfile, pom.xml, requirements file or CycloneDX SBOM for each service. SBOMwatch matches every
+        version against the advisory catalogue, lists the services exposed, and checks them again whenever an
+        advisory changes.
+      </p>
+    </app-rb>
+    <div class="actions">
+      <app-rb name="magnet" [props]="magnet">
+        <a routerLink="/overview" class="btn">Open the console</a>
+      </app-rb>
+      <a href="#how" class="btn ghost">How matching works</a>
+    </div>
+  </div>
+
+  
+</section>
+</div>
+
+<section class="block" id="how" aria-labelledby="how-h">
+  <app-rb name="fade-content" [props]="reveal">
+    <header class="block-head">
+      <p class="eyebrow">How it works</p>
+      <h2 id="how-h">One snapshot per service, and exposures that follow the code.</h2>
+    </header>
+    <ol class="steps">
+      <li>
+        <app-rb name="spotlight-card" [props]="card">
+          <div class="step">
+            <span class="step-no mono">01</span>
+            <h3>Upload what the service ships</h3>
+            <p>Each upload becomes that service's active snapshot. Older snapshots stay for the record, but only the active one counts.</p>
+          </div>
+        </app-rb>
+      </li>
+      <li>
+        <app-rb name="spotlight-card" [props]="card">
+          <div class="step">
+            <span class="step-no mono">02</span>
+            <h3>Every version is compared the same way</h3>
+            <p>npm, Maven and PyPI versions share one ordering. A pre-release such as 2.0-beta9 sorts before 2.0, so a fixed release is never flagged.</p>
+          </div>
+        </app-rb>
+      </li>
+      <li>
+        <app-rb name="spotlight-card" [props]="card">
+          <div class="step">
+            <span class="step-no mono">03</span>
+            <h3>Exposures close themselves</h3>
+            <p>When a service stops shipping the vulnerable version, its exposure resolves. An acknowledged risk stays acknowledged until someone reopens it.</p>
+          </div>
+        </app-rb>
+      </li>
+    </ol>
+  </app-rb>
+</section>
+
+<section class="block sample" aria-labelledby="sample-h">
+  <header class="block-head">
+    <p class="eyebrow">Sample output</p>
+    <h2 id="sample-h">One advisory, every service it reaches.</h2>
+  </header>
+  <figure class="specimen panel-card" aria-label="Sample blast radius for CVE-2021-44228">
+      <figcaption>
+        <span class="mono">CVE-2021-44228</span>
+        <span class="pill CRITICAL">Critical</span>
+        <span class="muted">Sample data</span>
+      </figcaption>
+      <p class="specimen-pkg mono">org.apache.logging.log4j:log4j-core</p>
+      <table class="data">
+        <thead>
+          <tr><th>Service</th><th>Version</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">checkout-api</td><td class="mono">2.14.1</td><td><span class="pill OPEN">Open</span></td></tr>
+          <tr><td class="mono">payments</td><td class="mono">2.14.1</td><td><span class="pill ACKNOWLEDGED">Acknowledged</span></td></tr>
+          <tr><td class="mono">search</td><td class="mono">2.17.2</td><td><span class="pill RESOLVED">Resolved</span></td></tr>
+        </tbody>
+      </table>
+      <p class="specimen-note">Fixed in 2.15.0. Acknowledging records who accepted the risk, when, and why.</p>
+    </figure>
+</section>
+
+<section class="block" id="formats" aria-labelledby="formats-h">
+  <app-rb name="fade-content" [props]="reveal">
+    <header class="block-head">
+      <p class="eyebrow">What it reads</p>
+      <h2 id="formats-h">Four formats, detected from the file content.</h2>
+    </header>
+    <table class="data formats">
+      <thead>
+        <tr><th>File</th><th>What is read</th><th>What is left out</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">package-lock.json</td>
+          <td>Every installed package and version, lockfile versions 1 to 3.</td>
+          <td>Local links and git sources.</td>
+        </tr>
+        <tr>
+          <td class="mono">pom.xml</td>
+          <td>Direct dependencies with their versions and property values resolved.</td>
+          <td>Test-scoped dependencies, and versions inherited from parents.</td>
+        </tr>
+        <tr>
+          <td class="mono">requirements.txt</td>
+          <td>Exact pins, written name==version.</td>
+          <td>Ranges, unpinned lines and direct URLs.</td>
+        </tr>
+        <tr>
+          <td class="mono">CycloneDX JSON</td>
+          <td>Every component that has a package URL, including transitive ones.</td>
+          <td>Components without a package URL.</td>
+        </tr>
+      </tbody>
+    </table>
+  </app-rb>
+</section>
+
+<section class="block" aria-labelledby="access-h">
+  <app-rb name="fade-content" [props]="reveal">
+    <header class="block-head">
+      <p class="eyebrow">Access</p>
+      <h2 id="access-h">The keys stay on the server.</h2>
+    </header>
+    <div class="access">
+      <app-rb name="spotlight-card" [props]="card">
+        <div class="access-item">
+          <h3>No sign-in yet</h3>
+          <p>The console opens straight to the overview. Sign-in comes back later, with real accounts.</p>
+        </div>
+      </app-rb>
+      <app-rb name="spotlight-card" [props]="card">
+        <div class="access-item">
+          <h3>Writer role for now</h3>
+          <p>Uploads, new services and decisions work, because the local proxy attaches the writer key on the server side.</p>
+        </div>
+      </app-rb>
+      <app-rb name="spotlight-card" [props]="card">
+        <div class="access-item">
+          <h3>Nothing in the browser</h3>
+          <p>No key is stored in the page or in a URL. Every request still passes the server's key check.</p>
+        </div>
+      </app-rb>
+    </div>
+  </app-rb>
+</section>
+
+<section class="block limits" id="limits" aria-labelledby="limits-h">
+  <app-rb name="fade-content" [props]="reveal">
+    <header class="block-head">
+      <p class="eyebrow">Limits</p>
+      <h2 id="limits-h">What this does not do yet.</h2>
+    </header>
+    <ul>
+      <li>A pom.xml lists direct dependencies only. Export a CycloneDX SBOM from your build for the full tree.</li>
+      <li>The bundled advisory data is a sample of nine well-known advisories. Refresh it from NVD or the GitHub Advisory Database before relying on it.</li>
+      <li>Severities and version ranges come from that sample, not from a live feed.</li>
+      <li>There is no sign-in yet. The name recorded on a decision is typed, not verified.</li>
+    </ul>
+  </app-rb>
+</section>
+
+<section class="cta-band" aria-labelledby="cta-h">
+  <app-rb name="light-rays" class="rays" [props]="rays" />
+  <div class="cta-copy">
+    <h2 id="cta-h">Know which services ship it before the advisory reaches them.</h2>
+    <app-rb name="magnet" [props]="magnet">
+      <a routerLink="/overview" class="btn">Open the console</a>
+    </app-rb>
+  </div>
+</section>
+
+<footer class="foot">
+  <span>SBOMwatch</span>
+  <a routerLink="/overview">Open the console</a>
+</footer>

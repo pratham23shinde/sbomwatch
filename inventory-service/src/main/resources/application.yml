@@ -1,0 +1,52 @@
+server:
+  port: 8181
+  forward-headers-strategy: native
+  shutdown: graceful
+
+spring:
+  application:
+    name: sbomwatch-inventory
+  datasource:
+    url: ${SBOMWATCH_DB_URL:jdbc:h2:file:./data/inventory;MODE=PostgreSQL;AUTO_SERVER=FALSE}
+    username: ${SBOMWATCH_DB_USER:sa}
+    password: ${SBOMWATCH_DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
+  h2:
+    console:
+      enabled: false
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+sbomwatch:
+  security:
+    viewer-key: ${SBOMWATCH_VIEWER_KEY}
+    writer-key: ${SBOMWATCH_WRITER_KEY}
+    internal-key: ${SBOMWATCH_INTERNAL_KEY}
+    rate-limit-per-minute: ${SBOMWATCH_RATE_LIMIT:300}
+  advisory:
+    base-url: ${SBOMWATCH_ADVISORY_URL:http://localhost:8182}
+  limits:
+    max-upload-bytes: 2097152
+    max-components: 20000
+
+logging:
+  level:
+    root: INFO

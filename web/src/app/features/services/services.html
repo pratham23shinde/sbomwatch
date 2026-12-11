@@ -1,0 +1,95 @@
+<header class="page-head">
+  <div>
+    <p class="eyebrow">Services</p>
+    <app-rb name="split-text" [props]="title()" />
+  </div>
+  @if (canWrite) {
+    <button type="button" class="btn" [attr.aria-expanded]="creating()" (click)="creating.set(!creating())">
+      {{ creating() ? 'Close' : 'New service' }}
+    </button>
+  }
+</header>
+
+@if (creating()) {
+  <form class="panel create" (submit)="create($event)" novalidate aria-labelledby="new-h">
+    <h2 id="new-h">New service</h2>
+    <div class="create-grid">
+      <label class="field">
+        <span>Name</span>
+        <input name="name" [value]="name()" (input)="name.set($any($event.target).value)" maxlength="60"
+               placeholder="checkout-api" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span>Owner</span>
+        <input name="owner" [value]="owner()" (input)="owner.set($any($event.target).value)" maxlength="80"
+               placeholder="Payments team" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>Tier</span>
+        <select name="tier" [value]="tier()" (change)="tier.set($any($event.target).value)">
+          <option value="CRITICAL">Critical, customer facing</option>
+          <option value="STANDARD">Standard</option>
+        </select>
+      </label>
+    </div>
+    @if (formError(); as message) {
+      <p class="hint error" role="alert">{{ message }}</p>
+    }
+    <div class="create-actions">
+      <button type="submit" class="btn" [disabled]="saving()">{{ saving() ? 'Creating' : 'Create service' }}</button>
+    </div>
+  </form>
+}
+
+@if (error(); as message) {
+  <p class="notice" role="alert">{{ message }}</p>
+}
+
+<div class="toolbar">
+  <label class="search">
+    <span class="sr-only">Filter services</span>
+    <input type="search" placeholder="Filter by name or owner" [value]="query()" (input)="query.set($any($event.target).value)" />
+  </label>
+</div>
+
+<section class="panel table-wrap" aria-label="Services">
+  @if (loading()) {
+    <p class="muted">Loading</p>
+  } @else if (filtered().length === 0) {
+    <div class="empty">
+      <strong>{{ services().length ? 'No service matches' : 'No services yet' }}</strong>
+      {{ services().length ? 'Try another name or owner.' : 'Create one to start tracking its dependencies.' }}
+    </div>
+  } @else {
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Owner</th>
+          <th>Tier</th>
+          <th class="right">Packages</th>
+          <th class="right">Open</th>
+          <th class="right">Critical</th>
+          <th class="right">High</th>
+          <th class="right">Acknowledged</th>
+          <th>Last upload</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of filtered(); track s.id) {
+          <tr>
+            <td><a class="mono name" [routerLink]="['/services', s.id]">{{ s.name }}</a></td>
+            <td>{{ s.owner }}</td>
+            <td><span class="pill neutral">{{ s.tier === 'CRITICAL' ? 'Critical' : 'Standard' }}</span></td>
+            <td class="right num">{{ s.componentCount | number }}</td>
+            <td class="right num">{{ openCount(s) }}</td>
+            <td class="right num critical">{{ s.openBySeverity.CRITICAL }}</td>
+            <td class="right num high">{{ s.openBySeverity.HIGH }}</td>
+            <td class="right num">{{ s.acknowledged }}</td>
+            <td class="muted">{{ relative(s.lastIngestAt) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
